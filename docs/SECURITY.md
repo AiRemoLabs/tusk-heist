@@ -32,7 +32,7 @@ Upload only the contents of `dist/`, over HTTPS. Check for stray files first: ma
 find public dist -name .DS_Store -delete
 ```
 
-Send these headers from the web host. The game was tested with this Content-Security-Policy (loading, a mission start and voices):
+The build writes this policy and the referrer rule into the pages (`vite.config.js`), because GitHub Pages cannot send headers; there, `frame-ancestors` and `nosniff` do not apply. On another host, send these headers. The game was tested with this Content-Security-Policy (loading, a mission start and voices):
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self'; connect-src 'self' blob: data:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'

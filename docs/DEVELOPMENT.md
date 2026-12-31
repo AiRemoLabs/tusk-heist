@@ -48,6 +48,8 @@ A bot plays with real key and mouse input. Do not edit source files while tests 
 
 **Settings.** Copy `.env.example` to `.env` and fill in the feedback address and the trailer link, then restart `npm run dev`. `.env` is not in git, so a host that builds the site needs the same two variables. They end up in the public page: no secrets. What needs a missing one is hidden.
 
+**Publishing.** `.github/workflows/publish.yml` builds the site and puts it on GitHub Pages. It starts only by hand: *Actions > publish > Run workflow*. Once, an admin sets *Settings > Pages > Source* to *GitHub Actions* and adds the two values of `.env` under *Settings > Secrets and variables > Actions > Variables*. Read "Before publishing" in [CREDITS.md](CREDITS.md) first.
+
 **Feedback form.** Opens the visitor's mail app with the message written to `VITE_EMAIL`. The visitor sends it, and no other service is involved.
 
 **Roads or places.** Edit `ROADS` or `PLACES` in `src/core/layout.js`, then run `node tools/bake-terrain.mjs`. It must end with "terrain is valid". Test the missions that use the road.

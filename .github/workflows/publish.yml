@@ -1,0 +1,28 @@
+# Puts the site on GitHub Pages. Started by hand: Actions > publish > Run workflow. See docs/DEVELOPMENT.md, "Publishing".
+name: publish
+on: workflow_dispatch
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.site.outputs.page_url }}' }
+    # The values of .env, from Settings > Secrets and variables > Actions > Variables.
+    env:
+      VITE_EMAIL: ${{ vars.VITE_EMAIL }}
+      VITE_VIDEO_URL: ${{ vars.VITE_VIDEO_URL }}
+    steps:
+      - name: Check the settings
+        run: |
+          for name in VITE_EMAIL VITE_VIDEO_URL; do
+            [ -n "${!name}" ] || { echo "::error::$name is empty. Add it under Settings > Secrets and variables > Actions > Variables."; exit 1; }
+          done
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+      - id: site
+        uses: actions/deploy-pages@v5
