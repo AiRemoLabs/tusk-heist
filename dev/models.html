@@ -1,0 +1,15 @@
+<body style="margin:0;background:#000"><script type="module">
+import * as THREE from 'three';
+import { loadModels } from '/src/actors/models.js'; import { createPerson } from '/src/actors/people-model.js'; import { createJeep, createBike } from '/src/actors/vehicles-model.js';
+const Q=new URLSearchParams(location.search),v=Q.get('v')||'people';await loadModels('/models/');
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);const s=new THREE.Scene();s.background=new THREE.Color(0x9fb4c4);s.add(new THREE.HemisphereLight(0xcfe0ff,0x6b5a45,1.6));const l=new THREE.DirectionalLight(0xfff0d8,3);l.position.set(4,7,6);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-7,right:7,top:7,bottom:-7});s.add(l);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x8a6a50}));g.receiveShadow=true;s.add(g);const c=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,100),A=[];
+const put=(a,x,z=0,h=0)=>{a.root.position.set(x,0,z);a.root.rotation.y=h;s.add(a.root);A.push(a);return a;};let cam=[0,1.7,8.5],look=[0,.95,0];
+if(v==='people'){const L=[['officer',1,{weapon:'rifle'}],['officer',1,{weapon:'rifle',aim:true}],['poacher',1,{weapon:'rifle',speed:1.6}],['poacher',2,{weapon:'rifle',aim:true}],['officer',1,{weapon:'rifle',speed:5.5}],['boss',1,{weapon:'pistol',aim:true}],['officer',1,{weapon:'torch'}]];L.forEach(([ro,se,o],i)=>{const a=put(createPerson({role:ro,seed:se}),(3-i)*1.35,0,+(Q.get('h')||.4));a.set(o);});}
+if(v==='more'){const L=[['villager',8,{}],['villager',9,{}],['towns',8,{speed:1.4}],['poacher',3,{crouch:true,cheer:true}],['buyer',1,{}],['poacher',4,{dead:true}],['villager',2,{cheer:'point'}]];L.forEach(([ro,se,o],i)=>{const a=put(createPerson({role:ro,seed:se}),(3-i)*1.35,0,.3);a.set(o);});}
+if(v==='folk'){const L=(Q.get('l')||'').split(',').map(q=>{const[ro,se,sp]=q.split(':');return[ro,+se,{speed:+(sp||0)}]});L.forEach(([ro,se,o],i)=>{const a=put(createPerson({role:ro,seed:se}),((L.length-1)/2-i)*1.05,0,+(Q.get('h')||.3));a.set(o);});}
+if(v==='gun'){const L=[{},{aim:true},{speed:2},{reload:.2},{reload:.45},{reload:.7}];L.forEach((o,i)=>{const a=put(createPerson({role:Q.get('r')||'officer',seed:+(Q.get('s')||1)}),(2.5-i)*1.15,0,+(Q.get('h')||.6));a.set({weapon:Q.get('w')||'rifle',...o});});}
+if(v==='cars'){const st=+(Q.get('st')||0);[[createJeep(),2.6,'jeep'],[createBike(),0,'bike'],[createJeep({variant:'poacher'}),-2.6,'jeep']].forEach(([a,x,k])=>{put(a,x,0,+(Q.get('h')||.5));a.set({steer:st,lights:!!Q.get('on')});const p=createPerson({role:x<0?'boss':'officer'});a.seat.add(p.root);p.set({seated:k});A.push(p);});cam=[0,2.4,9.5];look=[0,.8,0];}
+if(Q.get('zoom')){const[a,b,d]=Q.get('zoom').split(',').map(Number);cam=[a,b+.12,d];look=[a,b,0];}
+c.position.set(...cam);c.lookAt(...look);for(let i=0;i<100;i++)A.forEach(a=>a.update(1/60));r.render(s,c);window.__info={calls:r.info.render.calls,tris:r.info.render.triangles};window.__ready=true;
+</script></body>

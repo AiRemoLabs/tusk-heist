@@ -1,0 +1,6 @@
+<body style="margin:0"><script type="module">
+import * as THREE from 'three';
+const r=new THREE.WebGLRenderer();r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,50);c.position.z=4;s.add(new THREE.Mesh(new THREE.TorusKnotGeometry(),new THREE.MeshNormalMaterial()));r.render(s,c);
+const g=r.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');window.__info={rev:THREE.REVISION,gpu:g.getParameter(e.UNMASKED_RENDERER_WEBGL),timer:!!g.getExtension('EXT_disjoint_timer_query_webgl2')};window.__ready=true;
+</script></body>

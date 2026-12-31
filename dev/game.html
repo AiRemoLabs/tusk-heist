@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tusk Heist: game logic with stand-ins</title><link rel="icon" href="data:,"><style>html,body{margin:0;height:100%;background:#0b0d0a;overflow:hidden}</style></head>
+<body><canvas id="view" tabindex="0"></canvas>
+<script type="module">
+import { boot } from '/src/game/boot.js';
+import * as stubs from '/src/game/stubs.js';
+boot(stubs, document.getElementById('view'));
+</script></body></html>

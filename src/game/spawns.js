@@ -1,0 +1,6 @@
+// Fills in any spawn list the settlements module does not provide, so missions can rely on them.
+export function fillSpawns(ctx, given, ground) {
+  const P = ctx.layout.PLACES, ring = (p, n, r, k = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.283 + k, q = ground.free(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, 0.7); return { ...q, rot: a }; }), out = {};
+  const def = { villagers: () => ring(P.village, 6, 24), townsfolk: () => ring({ x: P.town.x - 10, z: P.town.z - 8 }, 8, 10), campA: () => ring(P.campA, 6, 16), campB: () => ring(P.campB, 10, 22), grove: () => ring(P.grove, 8, 44), crates: () => [...ring(P.campA, 4, 11, 0.4), ...ring(P.campB, 5, 14, 0.4)], informant: () => ring({ x: P.town.x - 70, z: P.town.z + 14 }, 1, 1), buyer: () => ring({ x: P.town.x + 40, z: P.town.z + 14 }, 1, 1), jeep: () => ring({ x: P.village.x + 12, z: P.village.z - 6 }, 1, 0), bike: () => ring({ x: P.village.x + 18, z: P.village.z - 9 }, 1, 0), cropRows: () => ring(P.farms, 14, 45) };
+  out.sitters = given?.sitters || []; out.rounds = given?.rounds || []; out.long = given?.long || null; out.market = given?.market || { inside: [], outside: [], rounds: [] }; out.seats = out.market.seats || []; for (const k in def) out[k] = given?.[k]?.length ? given[k] : def[k](); return out;
+}

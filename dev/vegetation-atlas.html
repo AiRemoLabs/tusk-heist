@@ -1,0 +1,13 @@
+<body style="margin:0;background:#888"><script type="module">
+import * as THREE from 'three';
+import { bakeLeafAtlas, bakeBark } from '/src/world/plants/atlas.js';
+const r=new THREE.WebGLRenderer();r.setSize(1800,1200);document.body.append(r.domElement);
+let t0=performance.now();const A=bakeLeafAtlas(r,2048);const B=bakeBark(r);r.getContext().finish();const ms=performance.now()-t0;
+const m=new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{a:{value:A.map},n:{value:A.nmap},b:{value:B.map},bn:{value:B.nmap}},vertexShader:'in vec3 position;out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position,1.);}',
+fragmentShader:`precision highp float;precision highp sampler2DArray;in vec2 u;out vec4 o;uniform sampler2D a,n;uniform sampler2DArray b,bn;void main(){vec2 p=u*vec2(1800,1200);vec3 c=vec3(.25);
+if(p.x<1200.){vec2 q=p/1200.;vec4 t=textureLod(a,q,0.);if(t.a>.5)c=t.rgb/t.a*2.2;}
+else{vec2 q=vec2(p.x-1200.,p.y);if(q.y<600.){float l=floor(q.x/120.);c=texture(b,vec3(fract(q.x/120.)*.5,q.y/600.*.62,l)).rgb*2.;}else{vec4 t=textureLod(n,vec2(q.x/600.,(q.y-600.)/600.),1.);c=t.rgb;}}
+o=vec4(pow(c,vec3(1./2.2)),1.);}`});
+const s=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;s.add(q);r.render(s,new THREE.Camera());
+window.__info={ms};window.__ready=true;
+</script></body>

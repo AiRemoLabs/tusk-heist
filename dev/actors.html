@@ -1,0 +1,36 @@
+<link rel=icon href=data:,><style>vite-error-overlay{display:none}</style><body style="margin:0;overflow:hidden;background:#222"><script>globalThis.DBG=location.search.includes("dbg")</script><script type="module">
+import * as THREE from 'three';
+const P=new URLSearchParams(location.search),G=(k,d)=>P.get(k)??d;
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=+G('exp','1');document.body.append(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(+G('fov','35'),innerWidth/innerHeight,.05,300);
+// stand-in sky environment
+const night=G('night','0')==='1';
+const sky=new THREE.Mesh(new THREE.SphereGeometry(100,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(vec3(.75,.72,.66),vec3(.16,.30,.62),smoothstep(0.,.6,n.y));c=mix(c,vec3(.10,.11,.06),smoothstep(.02,-.06,n.y));c*=${night?'.03':'.95'};gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}));sky.material.toneMapped=true;
+{const es=new THREE.Scene();const m=sky.clone();m.material=sky.material.clone();m.material.toneMapped=false;es.add(m);const pm=new THREE.PMREMGenerator(r);r.toneMapping=THREE.NoToneMapping;scene.environment=pm.fromScene(es,0,.1,200).texture;r.toneMapping=THREE.ACESFilmicToneMapping;}
+scene.add(sky);
+const sun=new THREE.DirectionalLight(0xffe2bd,night?.05:3.6),sa=+G('sun','50')*Math.PI/180,se=.62;sun.position.set(Math.sin(sa)*20*Math.cos(se),20*Math.sin(se),Math.cos(sa)*20*Math.cos(se));sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);const sr=+G('sr','6');Object.assign(sun.shadow.camera,{left:-sr,right:sr,top:sr,bottom:-sr,near:1,far:60});sun.shadow.normalBias=.02;sun.shadow.bias=-.0003;scene.add(sun,sun.target);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x6b5038,roughness:1}));gr.receiveShadow=true;scene.add(gr);
+// ground lines each metre make foot sliding visible
+if(G('lines','0')==='1'){const g=new THREE.GridHelper(40,40,0x222222,0x443322);g.position.y=.004;scene.add(g);}
+const t0=performance.now();const actors=[];const what=G('a','elephant'),n=+G('n','1'),gap=+G('gap','4');const S=JSON.parse(G('set','{}'));
+const kinds=G('kind','cow').split(',');let mod={};
+if(what==='elephant')mod=await import('/src/actors/elephant.js');else if(what==='human')mod=await import('/src/actors/human.js');else mod=await import('/src/actors/vehicles.js');
+const tl=performance.now();const times=[];
+const N=Math.max(n,kinds.length);for(let i=0;i<N;i++){const k=kinds[i%kinds.length],seed=+G('seed','1')+i,t=performance.now();let a;
+ if(what==='elephant')a=mod.createElephant({kind:k,seed});else if(what==='human')a=mod.createHuman({role:k,seed});else if(what==='jeep')a=mod.createJeep({variant:G('kind','forest')});else a=mod.createBike();
+ times.push(Math.round(performance.now()-t));a.root.position.x=(i-(N-1)/2)*gap*(G('dirx','-1')*1);a.root.rotation.y=+G('rot','0');a.set(S);scene.add(a.root);actors.push(a);}
+if(what==='jeep'||what==='bike'){if(G('driver','0')==='1'){const H=await import('/src/actors/human.js');const h=H.createHuman({role:G('drv','officer'),seed:3});h.set({seated:what==='jeep'?'jeep':'bike'});actors[0].seat.add(h.root);actors.push(h);}}
+const v=(k,d)=>new THREE.Vector3(...G(k,d).split(',').map(Number));
+const move=G('move','0')==='1',sp=S.speed||0;
+function step(dt){for(const a of actors){if(move&&!a.root.parent?.isObject3D!==undefined&&a.root.parent===scene){a.root.rotation.y+=(S.turn||0)*dt;a.root.position.x+=Math.sin(a.root.rotation.y)*sp*dt;a.root.position.z+=Math.cos(a.root.rotation.y)*sp*dt;}a.update(dt);}}
+let T=+G('t','2');for(let i=0;i<T*60;i++)step(1/60);
+function frame(){const f=actors[0].root.position,c=v('cam','4,2,6'),t=v('at','0,1.2,0');if(G('follow',move?'1':'0')==='1'){c.x+=f.x;c.z+=f.z;t.x+=f.x;t.z+=f.z;}sun.target.position.set(t.x,0,t.z);sun.position.x+=0;cam.position.copy(c);cam.lookAt(t);scene.updateMatrixWorld(true);r.info.autoReset=false;r.info.reset();r.render(scene,cam);}
+if(G('fire','0')==='1')for(const a of actors)a.set({fire:true});if(G('kill','0')==='1')for(const a of actors)a.set({dead:true});frame();window.advance=(s)=>{for(let i=0;i<s*60;i++)step(1/60);frame();};window.actors=actors;window.THREE=THREE;
+// optional film strip: frames=N step=seconds -> N tiles
+const fr=+G('frames','0');if(fr){const W=innerWidth,H=innerHeight,cols=+G('cols',Math.ceil(Math.sqrt(fr*W/H*.8))),rows=Math.ceil(fr/cols);r.setScissorTest(true);cam.aspect=(W/cols)/(H/rows);cam.updateProjectionMatrix();r.autoClear=true;for(let i=0;i<fr;i++){const x=i%cols,y=rows-1-Math.floor(i/cols);r.setViewport(x*W/cols,y*H/rows,W/cols,H/rows);r.setScissor(x*W/cols,y*H/rows,W/cols,H/rows);if(i)for(let k=0;k<+G('step','.25')*60;k++)step(1/60);frame();}}
+let ut=performance.now();for(let i=0;i<100;i++)for(const a of actors)a.update(1/60);ut=(performance.now()-ut)/100;
+window.__info={calls:r.info.render.calls,tris:r.info.render.triangles,times,import:Math.round(tl-t0),updMs:+ut.toFixed(3),near:actors[0].triangles};window.__ready=true;
+</script></body>

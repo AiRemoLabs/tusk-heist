@@ -1,0 +1,18 @@
+<body style="margin:0;background:#000"><script type="module">
+// Officer costumes, one row each. ?set=turn|act|ride &c=<costume> &zoom=x,y,dist &lod=1 &h=heading
+import * as THREE from 'three';
+import { loadModels, M } from '/src/actors/models.js'; import { createPerson } from '/src/actors/people-model.js'; import { createJeep, createBike } from '/src/actors/vehicles-model.js';
+const Q=new URLSearchParams(location.search),N=(k,d)=>+(Q.get(k)??d);await loadModels('/models/');window.M=M;
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);const s=new THREE.Scene();s.background=new THREE.Color(0x9fb4c4);s.add(new THREE.HemisphereLight(0xcfe0ff,0x6b5a45,1.6));const l=new THREE.DirectionalLight(0xfff0d8,3);l.position.set(4,7,6);l.castShadow=true;l.shadow.mapSize.set(4096,4096);Object.assign(l.shadow.camera,{left:-6,right:6,top:6,bottom:-6});s.add(l);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(60,60).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x7a7468}));g.receiveShadow=true;s.add(g);const c=new THREE.PerspectiveCamera(28,innerWidth/innerHeight,.1,100),A=[];
+const put=(a,x,z=0,h=0)=>{a.root.position.set(x,0,z);a.root.rotation.y=h;s.add(a.root);A.push(a);return a;},man=(w,o)=>{const p=createPerson({role:'officer'});p.wear?.(w);p.set(o);if(Q.get('lod'))p.root.traverse(q=>{if(q.isLOD){q.autoUpdate=false;q.levels.forEach((v,i)=>v.object.visible=i===1);}});return p;};let cam=[0,1.5,9.5],look=[0,.95,0];
+const w=N('c',0),v=Q.get('set')||'turn';
+if(v==='turn')for(let i=0;i<5;i++)put(man(w,{}),(2-i)*1.05,0,[0,.8,1.57,2.4,3.14][i]);
+if(v==='all')for(let i=0;i<4;i++)put(man(i,{weapon:Q.get('w')||null}),(1.5-i)*1.15,0,N('h',.3));
+if(v==='act'){[{speed:1.7},{speed:6},{crouch:true},{weapon:'rifle',aim:true},{weapon:'rifle',crouch:true,aim:true},{weapon:'torch'},{dead:true}].forEach((o,i)=>put(man(w,o),(3-i)*1.1,0,N('h',.6)));}
+if(v==='walk'){for(let i=0;i<7;i++)put(man(w,{speed:N('sp',1.7)}),(3-i)*1.05,0,N('h',.9));}
+if(v==='swim'){for(let i=0;i<8;i++){const k=i<2?0:1,u=i>5;put(man(w,{swim:{prone:k,pitch:i===7?-.9:0,t:i*.2+.05,under:u}}),(3.5-i)*1.15,0,N('h',1.57)).root.position.y=1;}}
+if(v==='ride'){[[createJeep(),1.5,'jeep'],[createBike(),-1.5,'bike']].forEach(([a,x,k])=>{put(a,x,0,N('h',.5));a.set({steer:N('st',0)});const p=man(w,{seated:k,steer:N('st',0)});a.seat.add(p.root);A.push(p);if(N('nocar',0))a.root.traverse(q=>{if(q.isMesh&&!q.isSkinnedMesh){let u=q,own=1;while(u){if(u===p.root)own=0;u=u.parent;}if(own&&q.material.color)q.visible=false;}});});cam=[0,2.1,8.5];look=[0,.9,0];}
+if(Q.get('zoom')){const[a,b,d,e=0]=Q.get('zoom').split(',').map(Number);cam=[a,b+e,d];look=[a,b,0];}
+c.position.set(...cam);c.lookAt(...look);A.forEach((a,i)=>{const n=v==='walk'?80+i*N('dt',6):100;for(let k=0;k<n;k++)a.update(1/60);});r.render(s,c);window.A=A;window.__info={calls:r.info.render.calls,tris:r.info.render.triangles};window.__ready=true;
+</script></body>

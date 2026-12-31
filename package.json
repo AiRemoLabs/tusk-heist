@@ -1,0 +1,25 @@
+{
+  "name": "tusk-heist",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "A 3D browser game about a forest officer, wild elephants and ivory poachers in Kerala's Western Ghats.",
+  "license": "MIT",
+  "author": "gdevakrishnan",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tools/play.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

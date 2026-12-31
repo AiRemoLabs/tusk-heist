@@ -1,0 +1,11 @@
+<body style="margin:0;background:#888"><script type="module">
+// Source bodies side by side: ?ids=officer,mundu_man &hide=8 (part numbers) &zoom=x,y,dist
+import * as THREE from 'three'; import { loadModels, M } from '/src/actors/models.js';
+const Q=new URLSearchParams(location.search);await loadModels('/models/'); const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);const s=new THREE.Scene();s.background=new THREE.Color(0x9fb4c4);s.add(new THREE.HemisphereLight(0xcfe0ff,0x6b5a45,1.8));const l=new THREE.DirectionalLight(0xfff0d8,2.6);l.position.set(2,4,6);s.add(l);
+const z=(Q.get('zoom')||'0,.95,6.4').split(',').map(Number),c=new THREE.PerspectiveCamera(24,innerWidth/innerHeight,.1,100);c.position.set(z[0],z[1]+.1,z[2]);c.lookAt(z[0],z[1],0);
+const ids=(Q.get('ids')||'mundu_man,officer').split(','),hide=(Q.get('hide')||'').split(',').filter(Boolean).map(Number),info={};let x=-(ids.length*2-1)*.5;
+for(const id of ids){const src=Object.values(M[id])[0];let g=src.geo;const p=g.attributes.uv1;info[id]={n:g.attributes.position.count,attrs:Object.keys(g.attributes).join(),joints:src.joints,normalMap:!!src.mat.normalMap,map:src.mat.map?.image?.width};
+if(p&&hide.length){const ix=[];for(let i=0;i<g.index.count;i+=3){const a=g.index.getX(i);if(!hide.includes(Math.round(p.getX(a))))ix.push(a,g.index.getX(i+1),g.index.getX(i+2));}g=g.clone();g.setIndex(ix);}
+for(const h of [0,2.5]){const m=new THREE.Mesh(g,src.mat.clone());m.material.metalness=0;m.material.side=2;m.position.x=x;m.rotation.y=h;s.add(m);x+=1;}}
+c.updateMatrixWorld();r.render(s,c);window.info=info;window.__ready=true;window.__info={};
+</script>

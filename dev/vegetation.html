@@ -1,0 +1,25 @@
+<body style="margin:0;overflow:hidden"><script type="module">
+import * as THREE from 'three';
+import { setup, view, VIEWS } from './vegetation-common.js';
+import { createVegetation } from '/src/world/vegetation.js';
+const Q=new URLSearchParams(location.search),ctx=await setup();window.ctx=ctx;
+if(Q.has('set'))try{ctx.set=(await import('/src/world/settlements.js')).createSettlements(ctx)}catch(e){console.warn(e.message)}
+const veg=createVegetation(ctx);window.veg=veg;
+let water=null;if(Q.has('water'))water=(await import('/src/world/water.js')).createWater(ctx);
+const v=Q.get('v')||'trail';const V=Q.has('p')?Q.get('p').split(',').map(Number):VIEWS[v];view(ctx,...V);
+let J=null;if(Q.has('jeep')){J=(await import('/src/actors/vehicles.js')).createJeep();ctx.scene.add(J.root)}
+const W=Q.get('wade')?.split(',').map(Number);if(W){const a={kind:'elephant',r:1.3},b={kind:'jeep',r:1.2};ctx.disturbers.push(a,b);ctx.tick=()=>{const t=ctx.wind.time.value,H=ctx.terrain.heightAt;
+ const p=(o,x,z,vx,vz)=>Object.assign(o,{x,z,vx,vz,y:H(x,z)});const s=t%9;p(a,W[0]+s*1.4*W[2],W[1]+s*1.4*W[3],1.4*W[2],1.4*W[3]);const c=t%2.6;p(b,W[4]+c*7*W[6],W[5]+c*7*W[7],7*W[6],7*W[7]);if(J){J.root.position.set(b.x,b.y,b.z);J.root.rotation.y=Math.atan2(W[6],W[7]);J.set({speed:7,lights:Q.has('lamp')});J.update(1/60);J.root.updateMatrixWorld(true)}}}
+// lamp=1: jeep headlight just ahead of and below the camera (same light as src/actors/vehicles.js); lamp=2: the player's flashlight
+const LP=Q.get('lamp');if(LP){const d=new THREE.Vector3();ctx.camera.getWorldDirection(d);d.y=0;d.normalize();const l=LP=='2'?new THREE.SpotLight(0xfff0d0,+Q.get('cd')||220,90,.5,.65,1.6):new THREE.SpotLight(0xffe2b0,+Q.get('cd')||300,95,.62,.55,1.6);const c=ctx.camera.position;l.position.set(c.x+d.x*1.2,c.y-(LP=='2'?.25:.8),c.z+d.z*1.2);l.target.position.set(l.position.x+d.x*14,l.position.y-(LP=='2'?.2:1.1),l.position.z+d.z*14);ctx.scene.add(l,l.target)}
+// stand=x,z,r: a still disturber
+if(Q.has('stand')){const [x,z,r]=Q.get('stand').split(',').map(Number);ctx.disturbers.push({kind:'elephant',x,z,r:r||1.3,vx:0,vz:0,y:ctx.terrain.heightAt(x,z)})}
+const gl=ctx.renderer.getContext();let acc=[];
+function frame(dt){const i=ctx.renderer.info;ctx.wind.time.value+=dt;ctx.terrain.update?.(dt);ctx.set?.update?.(dt);ctx.tick?.();const t=performance.now();veg.update(dt);acc.push(performance.now()-t);water?.update(dt);
+ i.reset();water?.prerender?.(dt);const m={c:i.render.calls,t:i.render.triangles};i.reset();if(ctx.pipeline)ctx.pipeline.render(dt);else ctx.fakeRender();window.__stats={mirror:m,calls:i.render.calls,tris:i.render.triangles,timings:ctx.pipeline?.timings?.()};}
+window.frame=frame;
+for(let k=0;k<(W?130:40);k++)frame(1/60);gl.finish();
+window.perf=()=>{const px=new Uint8Array(4);const n=40;gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t=performance.now();for(let k=0;k<n;k++){frame(1/60);}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const ms=(performance.now()-t)/n;return {ms:+ms.toFixed(2),cpu:+(acc.slice(-n).reduce((a,b)=>a+b)/n).toFixed(2),calls:__stats.calls,tris:__stats.tris,mirror:__stats.mirror,t:Object.fromEntries(Object.entries(ctx.pipeline?.timings?.()||{}).map(([k,v])=>[k,+v.toFixed(2)]))}};window.vegOnly=()=>{perf();const a={...__stats};veg.object.visible=false;frame(1/60);const b={...__stats};veg.object.visible=true;return {vegCalls:a.calls-b.calls,vegTris:a.tris-b.tris}};window.hide=(f)=>{let r;veg.object.children.forEach(m=>{const k=m.material.customProgramCacheKey();if(k.includes(f)){m.scale.setScalar(1);m.layers.mask=0}})};
+const loop=()=>{frame(1/60);requestAnimationFrame(loop)};loop();
+window.__info={veg:veg.info,...window.__stats,cpu:acc.slice(10).reduce((a,b)=>a+b)/(acc.length-10)};window.__ready=true;
+</script></body>

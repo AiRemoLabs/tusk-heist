@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tusk Heist: a 3D browser game set in Kerala</title>
+<meta name="description" content="Guide wild elephants home, track ivory poachers, or just drive. A free, open-source 3D game set in Kerala's Western Ghats, played in your desktop browser.">
+<meta property="og:title" content="Tusk Heist">
+<meta property="og:description" content="Guide wild elephants home, track ivory poachers, or just drive. A 3D game in your desktop browser.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#171b18">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/src/fonts/archivo-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/landing/landing.css">
+<script type="module" src="/src/landing/landing.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="mark" viewBox="22 56 468 408"><path fill="currentColor" d="M150 104C112 66 44 70 30 132C18 194 48 268 92 286C122 296 146 268 152 232C140 196 136 146 150 104Z"/><g transform="matrix(-1 0 0 1 512 0)"><path fill="currentColor" d="M150 104C112 66 44 70 30 132C18 194 48 268 92 286C122 296 146 268 152 232C140 196 136 146 150 104Z"/></g><path fill="currentColor" d="M166 112C182 72 220 62 256 76C292 62 330 72 346 112C362 160 352 214 330 250C312 290 304 350 300 412A44 44 0 0 1 212 412C208 350 200 290 182 250C160 214 150 160 166 112Z"/><path fill="currentColor" d="M160 270C172 282 180 300 184 322C180 376 138 412 74 408C124 382 156 334 160 270Z"/><g transform="matrix(-1 0 0 1 512 0)"><path fill="currentColor" d="M160 270C172 282 180 300 184 322C180 376 138 412 74 408C124 382 156 334 160 270Z"/></g><path fill="var(--hole)" d="M256 104C300 104 322 126 316 164C308 214 276 254 256 352C236 254 204 214 196 164C190 126 212 104 256 104Z"/><circle cx="256" cy="150" r="17" fill="currentColor"/><circle cx="256" cy="196" r="21" fill="currentColor"/><circle cx="256" cy="242" r="16" fill="currentColor"/><circle cx="256" cy="282" r="12" fill="currentColor"/><circle cx="256" cy="314" r="8" fill="currentColor"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Tusk Heist, top of the page"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>Tusk Heist</span></a>
+  <nav aria-label="Main"><a href="#trailer">Trailer</a><a href="#game">The game</a><a href="#map">Map</a><a href="#contribute">Contribute</a><a data-needs="email" href="#feedback">Feedback</a></nav>
+  <a class="btn small" data-play href="./play.html">Play</a>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="stage">
+    <img src="/src/landing/img/tusker-back.webp" width="2160" height="1350" alt="Karimala, the last great tusker, in a forest clearing" fetchpriority="high">
+    <h1><span>Tusk</span> <span>Heist</span></h1>
+    <img src="/src/landing/img/tusker-cut.webp" width="2160" height="1350" alt="" fetchpriority="high">
+  </div>
+  <div class="pitch">
+    <div><p>A 3D game set in Kerala’s Western Ghats. Guide wild herds, track ivory poachers, or forget the mission and drive.</p><p class="fine" data-device>Free, in your desktop browser. Mobile version launching soon.</p></div>
+    <div class="row"><a class="btn glass" href="https://github.com/AiRemoLabs/tusk-heist" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>Contribute on GitHub</a><a class="btn" data-play href="./play.html">Start playing</a></div>
+  </div>
+</section>
+
+<section class="trailer" id="trailer">
+  <h2>They were never invading the farms.</h2>
+  <div class="film"><button type="button" id="film"><img src="/src/landing/img/dusk.webp" width="1920" height="1080" alt="" loading="lazy"><span class="btn" data-needs="video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg>Watch the trailer</span></button></div>
+  <div class="under"><p>Every night the herds come down into the crops. You are the forest officer sent to move them. Then you find out what they are running from.</p><p class="fine" data-needs="video">Plays from YouTube. <a id="watch" href="https://www.youtube.com/@AiRemoLabs" target="_blank" rel="noopener">Open it on YouTube</a></p></div>
+</section>
+
+<section class="game" id="game">
+  <h2>Nine missions between the herd and the guns</h2>
+  <div class="acts">
+    <article><img src="/src/landing/img/raid-jeep.webp" alt="A jeep lights up elephants in a rice field at night" loading="lazy" style="object-position:62% 50%"><h3>Guide</h3><p>Turn a herd with your horn and headlights. Push too hard and they charge.</p></article>
+    <article><img src="/src/landing/img/kelu.webp" alt="A tracker stands in a forest glade" loading="lazy" style="object-position:44% 50%"><h3>Investigate</h3><p>Boot prints, snares, a ledger in a camp. A tea seller who hears everything.</p></article>
+    <article><img src="/src/landing/img/chase.webp" alt="The jeep races through a market town past parked auto-rickshaws" loading="lazy" style="object-position:48% 50%"><h3>Chase</h3><p>Smugglers run for the hills with a full load. Stop them before the ridge.</p></article>
+    <article><img src="/src/landing/img/tusker.webp" alt="The great tusker faces the officer" loading="lazy" style="object-position:40% 50%"><h3>Protect</h3><p>Karimala is the last great tusker. Stand between him and the rifles.</p></article>
+  </div>
+</section>
+
+<section class="roam" aria-label="Free roam">
+  <article><img src="/src/landing/img/viewpoint.webp" width="1920" height="1080" alt="The jeep at the viewpoint above the misty forest" loading="lazy"><div><h2>Drive for relaxation.</h2><p>Open free roam and take the jeep. There is no timer and nobody to chase.</p></div></article>
+  <article><img src="/src/landing/img/river.webp" width="1920" height="1080" alt="The dirt bike on a red forest trail" loading="lazy"><div><h2>Ride for peace of mind.</h2><p>Take the dirt bike along the river, then up twelve hairpins to the viewpoint.</p></div></article>
+</section>
+
+<section class="map" id="map">
+  <figure><svg id="chart" viewBox="-1024 -960 2048 1960" role="img" aria-label="Map of the game world with roads, river and lake"></svg></figure>
+  <div>
+    <h2>Every road is yours</h2>
+    <p>Two kilometres of hill country, drawn from the game’s own map. Choose a place.</p>
+    <ul id="places"></ul>
+    <p id="about" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="desk" id="desktop">
+  <div><h2>On desktop today. On mobile soon.</h2><p>The game needs a keyboard, a mouse and a real graphics card, so it runs on laptops and desktops for now. A mobile version will launch soon.</p><button type="button" class="btn line" id="share">Copy the link for later</button></div>
+  <dl>
+    <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk and drive</dd></div>
+    <div><dt><kbd>E</kbd></dt><dd>Get in, get out, talk</dd></div>
+    <div><dt><kbd>H</kbd></dt><dd>Horn, or shout on foot</dd></div>
+    <div><dt><kbd>X</kbd></dt><dd>Forest sense</dd></div>
+    <div><dt><kbd>V</kbd></dt><dd>Change the view</dd></div>
+    <div><dt><kbd>M</kbd></dt><dd>Map</dd></div>
+  </dl>
+</section>
+
+<section class="join">
+  <div id="contribute">
+    <h2>Built in the open</h2>
+    <p>The code is on GitHub under the MIT licence. Fix a bug, tune the jeep, teach the elephants something new.</p>
+    <div class="row"><a class="btn" href="https://github.com/AiRemoLabs/tusk-heist" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>Contribute on GitHub</a><a class="text" href="https://github.com/AiRemoLabs/tusk-heist/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">How to contribute</a></div>
+  </div>
+  <form id="feedback" data-needs="email" novalidate>
+    <h2>Tell us what to fix, or what to add</h2>
+    <fieldset><legend>This is</legend><label><input type="radio" name="kind" value="Suggestion" checked><span>A suggestion</span></label><label><input type="radio" name="kind" value="Issue"><span>An issue</span></label></fieldset>
+    <label for="email">Your email</label>
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="email-err">
+    <p class="err" id="email-err"></p>
+    <label for="comment">Your comment</label>
+    <textarea id="comment" name="comment" rows="5" maxlength="4000" required aria-describedby="comment-err"></textarea>
+    <p class="err" id="comment-err"></p>
+    <button class="btn" type="submit">Send</button>
+    <p class="fine"><span id="note" role="status"></span> <span class="addr"><a class="mail"></a><button type="button" class="copy" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sheet" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="tick" d="M5 12.500l5 5L20 7"/></svg></button></span></p>
+  </form>
+</section>
+</main>
+
+<footer>
+  <p class="sign"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span><b>Tusk Heist</b> by AiRemo Labs</span></p>
+  <p><a href="https://www.youtube.com/@AiRemoLabs" target="_blank" rel="noopener">YouTube</a><a href="https://github.com/AiRemoLabs/tusk-heist" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><use href="#github"/></svg>GitHub</a><span class="addr" data-needs="email"><a class="mail"></a><button type="button" class="copy" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sheet" d="M9 9h11v11H9zM5 15H4V4h11v1"/><path class="tick" d="M5 12.500l5 5L20 7"/></svg></button></span></p>
+  <p class="fine">Officer, poachers, jeep and dirt bike are adapted from models by <a href="https://sketchfab.com/ar.jethin" target="_blank" rel="noopener">Pixel_Monster</a>, <a href="https://sketchfab.com/anandmohan662" target="_blank" rel="noopener">anandmohan662</a>, <a href="https://sketchfab.com/AnilkumarG" target="_blank" rel="noopener">Ranger_08</a> and <a href="https://sketchfab.com/Zaborchik" target="_blank" rel="noopener">Zaborchik</a>, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>. <a href="https://github.com/AiRemoLabs/tusk-heist/blob/main/docs/CREDITS.md" target="_blank" rel="noopener">All credits</a></p>
+</footer>
+<p class="sr" id="said" role="status"></p>
+<div class="wipe" aria-hidden="true"></div>
+</body>
+</html>

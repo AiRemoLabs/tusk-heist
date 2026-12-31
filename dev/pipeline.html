@@ -1,0 +1,51 @@
+<!doctype html><body style="margin:0;background:#000;overflow:hidden"><script type="module">
+import * as THREE from 'three';
+import * as layout from '/src/core/layout.js';
+import { createPipeline } from '/src/render/pipeline.js';
+const Q = new URLSearchParams(location.search), num = (k, d) => Q.has(k) ? +Q.get(k) : d;
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(num('fov', 55), innerWidth / innerHeight, .25, 5000);
+const ctx = { renderer, scene, camera, layout, colliders: null, wind: { time: { value: 0 }, dir: { value: new THREE.Vector2(.8, .6) }, strength: { value: .5 } }, disturbers: [], quality: { level: Q.get('q') || 'high', pixelRatio: num('pr', 1) }, events: new EventTarget() };
+const rnd = layout.rng(5);
+// stand-in terrain
+function standIn() {
+  const N = 513, h = new Float32Array(N * N), nz = (x, z) => { let s = 0, a = 1, f = 1 / 420; for (let i = 0; i < 6; i++) { s += a * (1 - Math.abs(Math.sin(x * f + 1.7 * i + 1.3 * Math.sin(z * f * .8 + i)) * Math.cos(z * f * 1.1 - .6 * i + Math.sin(x * f * .7)))); f *= 2.03; a *= .47; } return s; };
+  const path = layout.samplePath(layout.ROADS[3].points, 20);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * 4 - 1024, z = j * 4 - 1024; let k = THREE.MathUtils.smoothstep(-z, -420, 700); k = Math.max(k, THREE.MathUtils.smoothstep(Math.hypot(x, z), 700, 1050) * .8); let y = 6 + k * nz(x, z) * 185 + nz(x * 3, z * 3) * 4; const d = layout.nearestOnPath(path, x, z).d; y = THREE.MathUtils.lerp(10 + Math.max(0, 100 - z) * .1, y, THREE.MathUtils.smoothstep(d, 8, 90)); h[j * N + i] = y; }
+  const heightTex = new THREE.DataTexture(h, N, N, THREE.RedFormat, THREE.FloatType); heightTex.minFilter = heightTex.magFilter = THREE.LinearFilter; heightTex.needsUpdate = true;
+  const heightAt = (x, z) => { const u = THREE.MathUtils.clamp((x + 1024) / 4, 0, N - 1.001), v = THREE.MathUtils.clamp((z + 1024) / 4, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j; return (h[j * N + i] * (1 - a) + h[j * N + i + 1] * a) * (1 - b) + (h[(j + 1) * N + i] * (1 - a) + h[(j + 1) * N + i + 1] * a) * b; };
+  const g = new THREE.PlaneGeometry(2048, 2048, N - 1, N - 1).rotateX(-Math.PI / 2), p = g.attributes.position; for (let k = 0; k < N * N; k++) p.setY(k, h[k]); g.computeVertexNormals();
+  const c = new Float32Array(N * N * 3), nn = g.attributes.normal; for (let k = 0; k < N * N; k++) { const s = THREE.MathUtils.smoothstep(nn.getY(k), .62, .85); c.set([.13 + (.07 - .13) * s, .11 + (.1 - .11) * s, .09 + (.035 - .09) * s], k * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const object = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); object.castShadow = object.receiveShadow = true; scene.add(object);
+  return { heightAt, heightTex, object, update() {} };
+}
+let ter = null;
+if (!Q.has('fake')) { try { const u = '/src/world/terrain.js'; const r = await fetch(u); if (r.ok && (r.headers.get('content-type') || '').includes('javascript')) { const m = await import(/* @vite-ignore */ u); ctx.terrain = null; ter = await m.createTerrain(ctx); if (ter.object && !ter.object.parent) scene.add(ter.object); } } catch (e) { console.warn('terrain stand-in: ' + e.message); ter = null; } }
+ctx.terrain = ter ?? standIn(); const H = ctx.terrain.heightAt;
+const t0 = performance.now(); const pipe = createPipeline(ctx); window.pipe = pipe; window.ctx = ctx;
+
+// boxes, foliage cards, emissive, spot lights
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o }), add = (g, m, x, y, z, s = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = s; scene.add(o); return o; };
+const leaf = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); for (let i = 0; i < 260; i++) { g.save(); const a = rnd() * 6.3, r = Math.sqrt(rnd()) * 105; g.translate(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); g.rotate(rnd() * 6.3); const l = 50 + rnd() * 60; g.fillStyle = `rgb(${l * .75},${l * 1.15},${l * .4})`; g.beginPath(); g.ellipse(0, 0, 13, 4.5, 0, 0, 7); g.fill(); g.restore(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const place = Q.get('at') || 'ghat', spots = { ghat: [30, -10], village: [-300, 450], valley: [-200, 330], camp: [170, -330] }, [cx, cz] = Q.has('x') ? [num('x', 0), num('z', 0)] : spots[place];
+const cards = new THREE.InstancedMesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshStandardMaterial({ map: leaf, alphaTest: .45, side: THREE.DoubleSide, roughness: .8 }), 260 * 14), trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .34, 9, 7).translate(0, 4.5, 0), M(0x4a3826), 260);
+const O = new THREE.Object3D(), gp = layout.samplePath(layout.ROADS[3].points, 10); let ci = 0;
+for (let i = 0; i < 260; i++) { let x, z, k = 0; do { const a = rnd() * 6.3, r = 14 + Math.sqrt(rnd()) * 210; x = cx + Math.cos(a) * r; z = cz + Math.sin(a) * r; } while (k++ < 20 && layout.nearestOnPath(gp, x, z).d < 8); const y = H(x, z); O.position.set(x, y - .3, z); O.rotation.set(0, 0, 0); O.scale.setScalar(.8 + rnd() * .6); O.updateMatrix(); trunks.setMatrixAt(i, O.matrix); for (let j = 0; j < 14; j++) { O.position.set(x + (rnd() - .5) * 5, y + 7 + rnd() * 5, z + (rnd() - .5) * 5); O.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); O.scale.setScalar(.8 + rnd() * .5); O.updateMatrix(); cards.setMatrixAt(ci++, O.matrix); } }
+cards.castShadow = cards.receiveShadow = trunks.castShadow = trunks.receiveShadow = true; cards.frustumCulled = trunks.frustumCulled = false; scene.add(cards, trunks);
+const Y = H(cx, cz); add(new THREE.BoxGeometry(3, 3, 5), M(0xb8b0a0), cx + 5, H(cx + 5, cz - 6) + 1.2, cz - 6); add(new THREE.SphereGeometry(1, 48, 24), M(0xffffff, { roughness: .18, metalness: 1 }), cx - 2.5, H(cx - 2.5, cz - 4) + 1, cz - 4); add(new THREE.SphereGeometry(1, 48, 24), M(0x808080, { roughness: .9 }), cx - 5, H(cx - 5, cz - 4) + 1, cz - 4);
+const face = add(new THREE.CapsuleGeometry(.3, 1.1, 8, 20), M(0x9b6a4b), cx + .8, H(cx + .8, cz - 3) + .85, cz - 3);
+const car = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1, 4), M(0x35502f, { roughness: .35, metalness: .5 })); body.position.y = 1; body.castShadow = body.receiveShadow = true; car.add(body); scene.add(car);
+if (Q.has('lamp')) { add(new THREE.SphereGeometry(.15, 16, 8), M(0, { emissive: 0xffa040, emissiveIntensity: 14 }), cx - 4, Y + 4, cz - 10, false); const l = new THREE.PointLight(0xffa040, 60, 30); l.position.set(cx - 4, Y + 3.8, cz - 10); scene.add(l);
+  for (const s of [-.6, .6]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), M(0, { emissive: 0xfff0d0, emissiveIntensity: 20 })); b.position.set(s, 1, 2); const sp = new THREE.SpotLight(0xfff0d8, 400, 70, .42, .6); sp.position.set(s, 1, 2.1); sp.target.position.set(s, 0, 16); car.add(b, sp, sp.target); } }
+const carD = { x: 0, y: 0, z: 0, r: 2.2, vx: 0, vz: 0, kind: 'vehicle' }; ctx.disturbers.push(carD);
+
+pipe.resize(innerWidth, innerHeight); pipe.setTime(Q.get('t') || 'golden'); window.addEventListener('resize', () => pipe.resize(innerWidth, innerHeight));
+const azSun = Math.atan2(ctx.sun.dir.x, ctx.sun.dir.z) * 57.2958, yaw0 = Q.get('look') === 'sun' ? azSun + num('off', 22) : Q.get('look') === 'away' ? azSun + 180 + num('off', 0) : num('yaw', 180), pitch = num('pitch', 2), move = Q.get('move'), dist = num('dist', 9);
+let T = 0, n = 0; const h = num('h', 2.2), tick = () => { const dt = 1 / 60; T += dt; n++; ctx.wind.time.value = T; const yaw = (yaw0 + (move === 'turn' ? T * 70 : 0)) * Math.PI / 180, s = Math.sin(yaw), c = Math.cos(yaw), v = move === 'drive' ? 16 : 0;
+  const px = cx + s * v * T, pz = cz + c * v * T; let gy = H(px, pz); if (move === 'drive') { carD.x = px; carD.z = pz; carD.y = gy; carD.vx = s * v; carD.vz = c * v; } else if (move === 'cross') { const t = ((T * 14) % 60) - 30; carD.x = cx + s * 12 - c * t; carD.z = cz + c * 12 + s * t; carD.y = H(carD.x, carD.z); carD.vx = -c * 14; carD.vz = s * 14; } else { carD.x = cx + 7; carD.z = cz + 1; carD.y = H(carD.x, carD.z); }
+  car.position.set(carD.x, carD.y, carD.z); car.rotation.y = move === 'drive' ? yaw : move === 'cross' ? yaw - Math.PI / 2 : num('cy', yaw0 / 57.3);
+  const ex = px - s * dist, ez = pz - c * dist; camera.position.set(ex, Math.max(H(ex, ez), gy) + h, ez); const pt = pitch / 57.3; camera.lookAt(ex + s, camera.position.y + Math.tan(pt), ez + c);
+  ctx.terrain.update?.(dt); pipe.render(dt); };
+for (let i = 0; i < num('warm', 40); i++) tick(); if (Q.has('to')) pipe.setTime(Q.get('to'), num('secs', 4)); let stopAt = num('stop', 0);
+let tm = {}; const loop = () => { if (n > num('warm', 40) + 8 && !tm.air) tm = pipe.timings(); if (!window.__stop && !(stopAt && n >= stopAt)) tick(); window.__info = { ms: Object.fromEntries(Object.entries(tm).map(([k, v]) => [k, +v.toFixed(2)])), ...pipe.stats, real: !!ter, n, load: Math.round(performance.now() - t0) }; if (n > num('warm', 40) + 20) window.__ready = true; requestAnimationFrame(loop); }; loop();
+</script></body>
