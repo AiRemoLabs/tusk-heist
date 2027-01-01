@@ -29,7 +29,7 @@ Read [SECURITY.md](SECURITY.md) and "Before publishing" in [CREDITS.md](CREDITS.
 | Shift | Sprint |
 | C | Crouch; hides you in bushes and behind walls |
 | Right / left mouse | Aim / fire, or point the torch |
-| R | Reload, or recover a stuck vehicle |
+| R | Go to the nearest road, on foot or in a vehicle. With the rifle in hand, tap to reload and hold for the road |
 | G | Rifle, torch, empty hands |
 | E | Interact, enter or leave a vehicle, sit, silent kill from behind |
 | F | Light on or off |

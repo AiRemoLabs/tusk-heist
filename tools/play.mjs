@@ -79,6 +79,19 @@ const PARTS = {
     }
     const b = v.bike.body, p = G.nav.nearest(60, 580); G.vehicles.enter(v.bike); b.place(p.x, p.z, Math.PI / 2); b.vel.set(16, 0, 0); g.key('KeyW', true); await bot.sim(0.2); const h = b.heading; g.key('KeyA', true); await bot.sim(0.15); g.key('KeyA', false); await bot.sim(1.2); bot.none(); const d = Math.abs(Math.atan2(Math.sin(b.heading - h), Math.cos(b.heading - h))) * 57.3; ok('bike: a tap at speed is a small correction', d > 0.5 && d < 6, `${d.toFixed(1)} deg`);
   },
+  // R takes the officer or his vehicle to the nearest clear point of a road from anywhere.
+  async toroad(ok) {
+    const g = __game, G = g.G, V = G.vehicles, p = G.player, L = G.layout; g.roam(); await bot.sim(1); const B = L.BRIDGE, off = (x, z) => { const q = G.nav.points(x, z)[0]; return q.d - q.width / 2; };
+    const wild = [[-430, 20], [100, 60], [-120, -160], [300, -250], [-700, 300], [900, 800], [-900, -700], [-60, 202], [850, 60], [B.x + 9, B.z], [-300, 480], [620, 600]];
+    const good = (q, y) => off(q.x, q.z) < 0.3 && G.ground.depthAt(q.x, q.z, y) < 0.3, all = async (name, put, press, at) => { const bad = []; for (const [x, z] of wild) { put(x, z); await bot.sim(0.2); const a = at(), o = off(a.x, a.z), best = G.nav.points(a.x, a.z)[0].d, a0 = { x: a.x, z: a.z }; await press(); await bot.sim(0.7); const b = at(), d = Math.hypot(b.x - a0.x, b.z - a0.z); if (!good(b, b.y) || (o > 0 && d > best + 25)) bad.push(`${x},${z}: ${off(b.x, b.z).toFixed(1)} off, ${d.toFixed(0)} of ${best.toFixed(0)} m`); } ok(name, !bad.length, bad.join(' | ')); };
+    const tap = () => bot.tap('KeyR'), hold = async () => { g.key('KeyR', true); await bot.sim(0.6); g.key('KeyR', false); };
+    p.take('empty'); await all('on foot with empty hands', (x, z) => p.teleport(x, z, 1), async () => { await tap(); }, () => p.pos); ok('not swimming any more', !p.swimming);
+    p.take('rifle'); await all('on foot with the rifle, R held', (x, z) => p.teleport(x, z, 1), hold, () => p.pos);
+    p.teleport(-430, 20, 1); p.take('rifle'); p.clip.mag = 4; await bot.sim(0.5); const a = { x: p.pos.x, z: p.pos.z }; await tap(); ok('a tap with the rifle only reloads', p.reloading > 0 && Math.hypot(p.pos.x - a.x, p.pos.z - a.z) < 0.5); await bot.sim(3); ok('reloaded', p.clip.mag === 10);
+    for (const kind of ['jeep', 'bike']) { const v = G.missions[kind]; if (p.vehicle) V.exit(true); V.enter(v); await all(`${kind}: back on the road`, (x, z) => { v.body.place(x, z, 1); V.sync(v, 1); }, tap, () => v.body.pos); ok(`${kind}: still in it, upright and running`, p.vehicle === v && !v.body.stalled && v.body.upY > 0.9); }
+    const v = p.vehicle, n = G.nav.nearest(60, 580); v.body.place(n.x, n.z, n.h); await bot.sim(0.5); g.key('KeyW', true); await bot.sim(2); const s = v.body.speed; await tap(); ok('no stop while driving on the road', v.body.speed > s - 1, `${s.toFixed(1)} to ${v.body.speed.toFixed(1)} m/s`); bot.none(); await bot.stopCar(); V.exit(true);
+    const q = G.nav.points(100, 60)[0]; G.missions.jeep.body.place(q.x, q.z, q.h); V.sync(G.missions.jeep, 1); p.take('empty'); p.teleport(100, 60); await tap(); ok('not inside a parked vehicle', Math.hypot(p.pos.x - q.x, p.pos.z - q.z) > 2.2 && off(p.pos.x, p.pos.z) < 0.3); p.take('rifle');
+  },
   // Town streets: round the whole loop and along the side street in both vehicles, without touching anything or leaving the asphalt; on the map and in the route.
   async streets(ok) {
     const g = __game, G = g.G, L = G.layout, V = G.vehicles, by = id => L.STREETS.find(s => s.id === id).points, near = (x, z) => Math.min(...L.STREETS.map(s => L.nearestOnPath(s.points, x, z).d));
@@ -145,7 +158,7 @@ const PARTS = {
     G.settings.viewFoot = 'first'; G.settings.viewCar = 'driver'; p.take('empty'); await bot.sim(0.8); const h0 = p.heading; G.cam.yaw += 0.6; await bot.sim(0.8); ok('the head turns alone for a small look', Math.abs(wr(p.heading - h0)) < 0.02 && Math.abs(off() - 0.6) < 0.05, `${off().toFixed(2)}`);
     let most = 0, fast = 0, last = p.heading; for (let i = 0; i < 40; i++) { G.cam.yaw += 0.35; await bot.sim(1 / 30); most = Math.max(most, off()); fast = Math.max(fast, Math.abs(wr(p.heading - last))); last = p.heading; } ok('no turning the head right round on foot', most < 1.75 && most > 0.8 && Math.abs(wr(p.heading - h0)) > 0.5 && fast < 0.5, `${most.toFixed(2)} ${fast.toFixed(2)}`);
     await bot.sim(1.5); ok('the body comes round after the head', off() < 0.12, off().toFixed(2)); p.take('rifle');
-    for (const k of ['jeep', 'bike']) { G.vehicles.enter(G.missions[k]); await bot.sim(0.4); for (let i = 0; i < 20; i++) { G.cam.yaw += 0.3; await bot.sim(1 / 30); } ok(`no looking straight back in the ${k}`, Math.abs(off() - 1.35) < 0.35, off().toFixed(2)); G.vehicles.recover(); G.cam.idle = 9; G.cam.pitch = -0.6; g.key('KeyW', true); await bot.sim(3.5); bot.none(); ok(`the eyes come back a little above level in the ${k}`, Math.abs(G.cam.pitch - 0.09) < 0.04, G.cam.pitch.toFixed(2)); G.vehicles.exit(true); await bot.sim(0.3); } [G.settings.viewFoot, G.settings.viewCar] = was;
+    for (const k of ['jeep', 'bike']) { G.vehicles.enter(G.missions[k]); await bot.sim(0.4); for (let i = 0; i < 20; i++) { G.cam.yaw += 0.3; await bot.sim(1 / 30); } ok(`no looking straight back in the ${k}`, Math.abs(off() - 1.35) < 0.35, off().toFixed(2)); G.toRoad.go(); G.cam.idle = 9; G.cam.pitch = -0.6; g.key('KeyW', true); await bot.sim(3.5); bot.none(); ok(`the eyes come back a little above level in the ${k}`, Math.abs(G.cam.pitch - 0.09) < 0.04, G.cam.pitch.toFixed(2)); G.vehicles.exit(true); await bot.sim(0.3); } [G.settings.viewFoot, G.settings.viewCar] = was;
   },
   // People in the market: in the shops, at the stalls and on the pavement.
   async market(ok) {
@@ -267,7 +280,7 @@ const SHARED = `async (ok, id) => { const g=__game,G=g.G,M=G.missions,def=M.def(
   g.startMission(id); for(let k=0;k<40&&!(M.over&&G.menu.view==='complete');k++){ g.completeObjective(); await bot.sim(0.6); if(M.over){g.skipCutscene();await bot.sim(1.6);} } ok('skip rules reach the end', G.menu.view==='complete', M.stage?.id+' '+(M.failed||'')); G.save.done=[]; M.failed=null; }`;
 
 const stop = await serve(url), browser = await launch(['--disable-background-timer-throttling', '--disable-renderer-backgrounding']);
-const names = pick.length ? pick : ['vehicles', 'ui', 'controls', 'views', 'eyes', 'sit', 'daytime', 'market', 'calm', 'climb', 'descent', 'swim', 'dress', 'village', 'streets', 'southroad', 'fight', 'voices', 'trail', 'tracks', ...Object.keys(MISSIONS)], results = [];
+const names = pick.length ? pick : ['vehicles', 'ui', 'controls', 'views', 'eyes', 'sit', 'daytime', 'market', 'calm', 'climb', 'descent', 'swim', 'dress', 'village', 'streets', 'toroad', 'southroad', 'fight', 'voices', 'trail', 'tracks', ...Object.keys(MISSIONS)], results = [];
 async function run(name) {
   const t0 = Date.now(), ctx = await browser.newContext({ viewport: { width: 640, height: 400 } }), p = await ctx.newPage(), errs = [], R = { name, checks: [], errs };
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); p.on('pageerror', e => errs.push((e.stack || e.message).slice(0, 500)));

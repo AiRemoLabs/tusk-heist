@@ -40,10 +40,6 @@ export class Vehicles {
     const y = this.G.ground.heightAt(P.x, P.z, v.root.position.y + 0.8); this.G.ctx.scene.add(p.actor.root); p.vehicle = null; v.lights = false; p.actor.root.rotation.set(0, h, 0); p.actor.root.position.set(P.x, y, P.z); p.heading = h; p.vel.set(vel.x * 0.4, 0, vel.z * 0.4); p.vy = 0; p.actor.set({ seated: null, weapon: 'rifle' }); this.G.cam.y = null; this.G.emit('exitVehicle', { v }); return true;
   }
   throwRider(from) { const v = this.G.player.vehicle; if (!v || v.kind !== 'bike') return; const vel = v.body.vel.clone(); this.exit(true); const p = this.G.player; p.vel.set(vel.x * 0.7, 0, vel.z * 0.7); p.vy = 2.6; p.grounded = false; this.G.cam.addShake(0.8); this.G.hud.toast('Knocked off the bike'); this.G.emit('thrown', { from }); }
-  recover(v = this.G.player.vehicle) { // put a stuck or drowned vehicle back on the nearest road
-    const b = v.body, n = this.G.nav.nearest(b.pos.x, b.pos.z, true), wet = this.G.ground.depthAt(b.pos.x, b.pos.z, b.pos.y) > 0.5, far = n.d > 45 && !wet;
-    const s = far ? this.G.ground.free(b.pos.x, b.pos.z, 1.4) : n; b.place(s.x, s.z, far ? b.heading : n.h); this.sync(v, 1); this.G.cam.y = null; this.G.emit('recover', {});
-  }
   get stuck() { const v = this.G.player.vehicle; return v && (v.body.stalled || v.body.flipped > 1.2) ? (v.body.stalled ? 'The engine has drowned' : 'Overturned') : null; }
   update(dt) {
     const { input, player: p, audio } = this.G, v = p.vehicle;
@@ -51,7 +47,6 @@ export class Vehicles {
       const i = v.body.input, free = input.enabled && !p.lock && !p.dead;
       i.throttle = free && input.down('KeyW') ? 1 : 0; i.brake = free && input.down('KeyS') ? 1 : 0; i.steer = free ? input.axis('KeyD', 'KeyA') : 0; i.hand = free && (input.down('Space') || input.down('KeyQ')) ? 1 : 0; if (!free) i.brake = Math.abs(v.body.speed) > 0.5 ? 0.6 : 0;
       if (free && input.hit('KeyF')) { v.lights = !v.lights; v.wantLights = v.lights; audio.click(); }
-      if (free && input.hit('KeyR') && this.stuck) this.recover();
       const horn = free && input.down('KeyH'); if (horn) { if (!v.horn) this.G.emit('horn', {}); v.horn += dt; this.G.noise(p.where.x, p.where.z, 95, 'horn', 0.15); this.G.people.honk(v); } else v.horn = 0; audio.horn(horn, v.kind);
     } else audio.horn(false);
     for (const o of this.list) if (o.ai) this.drive(o, dt);

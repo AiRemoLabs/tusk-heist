@@ -32,7 +32,13 @@ export function createNav(layout) {
     let len = 0; out.forEach((p, i) => { if (i) len += Math.hypot(p.x - out[i - 1].x, p.z - out[i - 1].z); p.s = len; });
     return out;
   }
-  return { nodes, nearest: (x, z, tracks) => { const i = nearest(x, z, tracks), n = nodes[i], m = nodes[n.links[n.links.length - 1]] || n; return { x: n.x, z: n.z, h: Math.atan2(m.x - n.x, m.z - n.z), d: Math.hypot(n.x - x, n.z - z) }; }, route };
+  // The closest point of every stretch of road, track and street, nearest first.
+  const points = (x, z) => {
+    const out = [];
+    nodes.forEach((n, i) => { const m = nodes[i + 1]; if (!m || m.road !== n.road) return; const dx = m.x - n.x, dz = m.z - n.z, t = Math.max(0, Math.min(1, ((x - n.x) * dx + (z - n.z) * dz) / (dx * dx + dz * dz || 1))), px = n.x + dx * t, pz = n.z + dz * t; out.push({ x: px, z: pz, h: Math.atan2(dx, dz), d: Math.hypot(px - x, pz - z), width: n.width }); });
+    return out.sort((a, b) => a.d - b.d);
+  };
+  return { nodes, points, nearest: (x, z, tracks) => { const i = nearest(x, z, tracks), n = nodes[i], m = nodes[n.links[n.links.length - 1]] || n; return { x: n.x, z: n.z, h: Math.atan2(m.x - n.x, m.z - n.z), d: Math.hypot(n.x - x, n.z - z) }; }, route };
 }
 // Follows a route: returns the point `ahead` metres beyond the closest one. Keeps its own cursor.
 export class Follower {

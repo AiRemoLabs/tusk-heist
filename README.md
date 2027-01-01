@@ -13,7 +13,7 @@ A 3D browser game set in Kerala's Western Ghats. Graphics and sound are generate
     npm install
     npm run dev        # then open http://localhost:5199 and choose Start playing
 
-WASD move, mouse look, Shift sprint, C crouch, right mouse aim, left mouse fire, R reload, G switch rifle / torch / empty hands (hold a mouse button to point the torch),
+WASD move, mouse look, Shift sprint, C crouch, right mouse aim, left mouse fire, R nearest road (with the rifle in hand: tap to reload, hold for the road), G switch rifle / torch / empty hands (hold a mouse button to point the torch),
 E interact, enter/leave a vehicle or sit down on a bench or chair, F light on/off, H horn/shout, T firecracker (hold: flare), X forest sense, V change view, Space jump or handbrake, ] and [ change clothes, in water Shift+S dive and Shift+W come up,
 M map, Esc pause.
 

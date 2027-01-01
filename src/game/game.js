@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { createGround } from './ground.js'; import { createNav } from './nav.js'; import { createTrail } from './trail.js'; import { createInput } from './input.js';
 import { Officer } from './officer.js'; import { CameraRig } from './camera-rig.js'; import { Vehicles } from './vehicles.js'; import { Herds } from './herd.js'; import { People } from './people.js'; import { Combat } from './combat.js'; import { FX } from './fx.js'; import { Clues } from './clues.js'; import { Audio } from './audio.js'; import { Voices } from './voices.js'; import { Hud } from './hud.js'; import { Menu } from './menu.js'; import { Cutscene } from './cutscene.js'; import { Missions } from './missions.js'; import { createMap } from './map.js'; import { TitleShots } from './title.js'; import { loadSave, writeSave } from './save.js'; import { fillSpawns } from './spawns.js'; import { Lamps } from './lamps.js'; import { installDebug } from './debug.js'; import { dist, clamp } from './util.js';
-import { Views } from './views.js'; import { Mirrors } from './mirrors.js'; import { EyePreview } from './eye-preview.js'; import { Wardrobe } from './wardrobe.js'; import { DayTime } from './daytime.js';
+import { Views } from './views.js'; import { Mirrors } from './mirrors.js'; import { EyePreview } from './eye-preview.js'; import { Wardrobe } from './wardrobe.js'; import { DayTime } from './daytime.js'; import { ToRoad } from './to-road.js';
 
 export function createGame(ctx, world, make) {
   const L = {}, G = { ctx, world, layout: ctx.layout, colliders: ctx.colliders, pipeline: world.pipeline, v3: (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), time: 0, noises: [], avoid: [], lightCones: [], prompts: [], sense: 0, mode: 'title', paused: false, visual: true, fast: false, stats: { shots: 0 }, state: {}, known: new Set(['viewpoint', 'village', 'farms', 'town', 'sanctuary']),
@@ -33,7 +33,7 @@ export function createGame(ctx, world, make) {
 
   // What the E key would do right now, and the prompts to show.
   function interact(dt) {
-    const p = G.player, i = G.input, P = G.prompts = []; if (p.dead || G.cut.active || G.missions.over || p.lock) return; const E = i.hit('KeyE');
+    const p = G.player, i = G.input, P = G.prompts = []; if (p.dead || G.cut.active || G.missions.over || p.lock) return; const E = i.hit('KeyE'); G.toRoad.update(dt);
     if (p.vehicle) { const v = p.vehicle; if (G.vehicles.stuck) P.push(['R', `${G.vehicles.stuck}. Winch back to the road`]); if (Math.abs(v.body.speed) < 7) { if (Math.abs(v.body.speed) < 2.5 || G.missions.t < 6) P.push(['E', 'Get out']); if (E) G.vehicles.exit(); } if (G.missions.herd && dist(v.root.position, G.herd.centre(G.missions.herd)) < 95) P.push(['H', 'Horn']); }
     else if (p.seat) { P.push(['E', 'Stand up']); if (E) p.rise(); }
     else if (!p.busy) {
@@ -45,7 +45,7 @@ export function createGame(ctx, world, make) {
     // T: a tap throws a firecracker, holding it throws a flare.
     if (p.swimming) P.push(['Shift W', 'Up'], ['Shift S', 'Dive']); else if (i.down('KeyT')) { G.gHold = (G.gHold || 0) + dt; if (G.gHold > 0.32 && !G.gDone) { G.gDone = true; G.combat.throwItem('flare'); } } else { if (i.up('KeyT') && !G.gDone) G.combat.throwItem('cracker'); G.gHold = 0; G.gDone = false; }
   }
-  G.views = new Views(G); G.mirrors = new Mirrors(G); G.eyes = new EyePreview(G, make); G.day = new DayTime(G); G.wardrobe = new Wardrobe(G);
+  G.views = new Views(G); G.mirrors = new Mirrors(G); G.eyes = new EyePreview(G, make); G.day = new DayTime(G); G.toRoad = new ToRoad(G); G.wardrobe = new Wardrobe(G);
   const disturb = ctx.disturbers, shared = new WeakMap();
   function shareDisturbers() { // the eight things nearest to the camera that move grass, water and mist
     const c = ctx.camera.position, D = []; const add = (who, x, y, z, r, vx, vz, kind) => { const d = Math.hypot(x - c.x, z - c.z); if (d < 130) { let o = shared.get(who); if (!o) shared.set(who, o = {}); Object.assign(o, { x, y, z, r, vx, vz, kind, d }); D.push(o); } }; // one lasting object per actor, as the pipeline needs
