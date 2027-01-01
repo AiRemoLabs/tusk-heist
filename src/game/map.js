@@ -8,7 +8,7 @@ export function createMap(G) {
     if (h < 0) { r = 62; g = 92 + Math.max(-9, h) * 2; b = 104 + Math.max(-9, h) * 2; im.data.set([r, g, b, 255], k); } else im.data.set([r * sh, g * sh, b * sh, 255], k);
   }
   c.putImageData(im, 0, 0); const X = v => (v + 1024) / W * S;
-  c.lineCap = c.lineJoin = 'round'; for (const pass of [0, 1]) for (const r of [...layout.ROADS, ...layout.STREETS]) { c.beginPath(); for (const [x, z] of r.street ? r.points : layout.samplePath(r.points, 10)) c.lineTo(X(x), X(z)); c.lineWidth = (r.street ? 2.6 : r.kind === 'tar' ? 3.4 : 2.2) + (pass ? 0 : 1.6); c.strokeStyle = pass ? (r.kind === 'tar' ? '#e6dcc4' : '#c99b6a') : 'rgba(20,18,10,.55)'; c.stroke(); }
+  c.lineCap = c.lineJoin = 'round'; for (const pass of [0, 1]) for (const r of [...layout.ROADS, ...layout.STREETS]) { c.beginPath(); for (const [x, z] of r.street ? r.points : layout.samplePath(r.points, 10)) c.lineTo(X(x), X(z)); c.lineWidth = (r.street ? 2.6 : r.kind === 'tar' ? 3.4 : 2.2) + (pass ? 0 : 1.6); c.strokeStyle = pass ? (r.kind === 'tar' ? '#f1f1ed' : '#c3c5c1') : 'rgba(20,18,10,.55)'; c.stroke(); }
   const names = { village: 'Thekkumala', farms: 'Farms', town: 'Karimpuzha', sanctuary: 'Sanctuary', glade: 'The glade', campA: 'Ridge camp', campB: 'The depot', grove: 'The old grove', viewpoint: 'Hairpin viewpoint' };
   const map = {
     base,
@@ -16,7 +16,7 @@ export function createMap(G) {
       x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#20281c'; x.fillRect(0, 0, size, size); x.translate(size / 2, size / 2); x.rotate(rot); x.scale(scale, scale); x.translate(-cx, -cz); x.imageSmoothingQuality = 'high'; x.drawImage(base, -1024, -1024, W, W);
       const dot = (px, pz, r, col, ring) => { x.beginPath(); x.arc(px, pz, r / scale, 0, 7); x.fillStyle = col; x.fill(); if (ring) { x.lineWidth = 1.5 / scale; x.strokeStyle = 'rgba(10,10,6,.8)'; x.stroke(); } }, u = full ? 1.5 : 1.9, p = G.player;
       const route = G.missions?.route; if (route) { // solid along roads, dashed through the forest
-        x.lineCap = x.lineJoin = 'round'; for (const pass of [0, 1]) for (let i = 1; i < route.length;) { const wild = !(route[i].road && route[i - 1].road); x.beginPath(); x.moveTo(route[i - 1].x, route[i - 1].z); while (i < route.length && wild === !(route[i].road && route[i - 1].road)) { x.lineTo(route[i].x, route[i].z); i++; } x.setLineDash(wild ? [7 * u / scale, 6 * u / scale] : []); x.lineWidth = (pass ? 3.4 : 5.8) * u / scale; x.strokeStyle = pass ? '#ffb54d' : 'rgba(20,14,4,.75)'; x.stroke(); }
+        x.lineCap = x.lineJoin = 'round'; for (const pass of [0, 1]) for (let i = 1; i < route.length;) { const wild = !(route[i].road && route[i - 1].road); x.beginPath(); x.moveTo(route[i - 1].x, route[i - 1].z); while (i < route.length && wild === !(route[i].road && route[i - 1].road)) { x.lineTo(route[i].x, route[i].z); i++; } x.setLineDash(wild ? [7 * u / scale, 6 * u / scale] : []); x.lineWidth = (pass ? 4.2 : 7) * u / scale; x.strokeStyle = pass ? '#ffe11f' : 'rgba(20,14,4,.85)'; x.stroke(); }
         x.setLineDash([]); x.lineCap = 'butt';
       }
       for (const v of G.vehicles.list) if (v.owner === 'player' && v !== p.vehicle) dot(v.root.position.x, v.root.position.z, 3.6 * u, '#9fc3b4', 1); else if (v.ai && v.owner !== 'player') dot(v.root.position.x, v.root.position.z, 4 * u, '#d8583a', 1);
